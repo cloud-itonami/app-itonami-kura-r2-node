@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kura-r2-node
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kurar2node.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kura-r2-node")
+  (:iri-base "https://itonami.cloud/ns/kura-r2-node#")
+
+  (class :kura-r2-node/StorageNode
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-r2-node/DomainGovernedArtifact])
+    (:primary-key :kura-r2-node/nodeId)
+    (:required [:kura-r2-node/nodeId :kura-r2-node/hostname :kura-r2-node/failureDomain :kura-r2-node/isWorkerBacked :kura-r2-node/lastHeartbeat :kura-r2-node/nodeTokenHash :kura-r2-node/placementId :kura-r2-node/runId])
+    (:invariant "A node must have a unique nodeId, a hostname, and a failureDomain assignment; Worker-backed nodes must additionally have a non-null nodeToke")
+    (:meaning "Establishes that every storage node — physical or Worker-backed — is a first-class fleet member reachable via the kura node HTTP protocol."))
+
+  (class :kura-r2-node/ShardPlacement
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-r2-node/DomainGovernedArtifact])
+    (:primary-key :kura-r2-node/placementId)
+    (:required [:kura-r2-node/placementId :kura-r2-node/shardIndex :kura-r2-node/assignedNode :kura-r2-node/replicationFactor :kura-r2-node/placementTimestamp :kura-r2-node/domainId])
+    (:invariant "No two ShardPlacements may share the same shardIndex; every assignedNode must reference an existing StorageNode within the same FailureDomai")
+    (:meaning "Enforces the target layout of n=26 shards across 4 failure domains with tolerance 7, ensuring 4 × 7 = 28 ≥ 26."))
+
+  (class :kura-r2-node/FailureDomain
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-r2-node/DomainGovernedArtifact])
+    (:primary-key :kura-r2-node/domainId)
+    (:required [:kura-r2-node/domainId :kura-r2-node/domainLabel :kura-r2-node/tolerance :kura-r2-node/nodeCount :kura-r2-node/nodeId])
+    (:invariant "Every StorageNode with isWorkerBacked=true must have a non-null nodeTokenHash; routes other than /descriptor return 503 when the token secre")
+    (:meaning "Guarantees that no storage node serves data without a valid bearer token, preventing open-access fallback."))
+
+  (class :kura-r2-node/NodeDescriptor
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-r2-node/DomainGovernedArtifact])
+    (:primary-key :kura-r2-node/descriptorId)
+    (:required [:kura-r2-node/descriptorId :kura-r2-node/protocolVersion :kura-r2-node/endpointUrl :kura-r2-node/advertisedAt :kura-r2-node/isReachable :kura-r2-node/nodeId])
+    (:invariant "The fleet must contain exactly 4 distinct FailureDomains; each domain's nodeCount must not exceed its tolerance plus one.")
+    (:meaning "Models the fleet's fourth failure domain introduced by Worker-backed nodes, enabling the target layout to fit."))
+
+  (class :kura-r2-node/DurabilityRun
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-r2-node/DomainGovernedArtifact])
+    (:primary-key :kura-r2-node/runId)
+    (:required [:kura-r2-node/runId :kura-r2-node/startedAt :kura-r2-node/completedAt :kura-r2-node/shardsVerified :kura-r2-node/shardsCorrupted :kura-r2-node/runStatus])
+    (:invariant "A DurabilityRun with runStatus='completed' must have a non-null completedAt; shardsVerified + shardsCorrupted must equal the total shard cou")
+    (:meaning "Tracks the lifecycle of a durability verification pass from initiation through completion or failure."))
+
+  (relation :kura-r2-node/nodeAssignedToDomain
+    (:from :kura-r2-node/StorageNode)
+    (:to :kura-r2-node/FailureDomain)
+    (:foreign-key :kura-r2-node/nodeId))
+
+  (relation :kura-r2-node/shardPlacedOnNode
+    (:from :kura-r2-node/ShardPlacement)
+    (:to :kura-r2-node/StorageNode)
+    (:foreign-key :kura-r2-node/placementId))
+
+  (relation :kura-r2-node/nodeAdvertisesDescriptor
+    (:from :kura-r2-node/StorageNode)
+    (:to :kura-r2-node/NodeDescriptor)
+    (:foreign-key :kura-r2-node/nodeId))
+
+  (relation :kura-r2-node/durabilityRunCoversNode
+    (:from :kura-r2-node/DurabilityRun)
+    (:to :kura-r2-node/StorageNode)
+    (:foreign-key :kura-r2-node/runId))
+
+  (relation :kura-r2-node/domainContainsShard
+    (:from :kura-r2-node/FailureDomain)
+    (:to :kura-r2-node/ShardPlacement)
+    (:foreign-key :kura-r2-node/domainId))
+
+  (action :kura-r2-node/register-storage-node
+    (:target :kura-r2-node/StorageNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new storage node (physical or Worker-backed) into the fleet, assigning it to a failure domain and generating its bearer token."))
+
+  (action :kura-r2-node/assign-shard-placement
+    (:target :kura-r2-node/ShardPlacement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a logical shard to a storage node, enforcing the n=26 / tolerance-7 layout across failure domains."))
+
+  (action :kura-r2-node/initiate-durability-run
+    (:target :kura-r2-node/DurabilityRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Start a durability verification pass that reads shards from R2 and validates checksums across the fleet."))
+
+  (action :kura-r2-node/publish-node-descriptor
+    (:target :kura-r2-node/NodeDescriptor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish or refresh the public descriptor document served at /descriptor for a storage node."))
+
+  (action :kura-r2-node/rotate-node-token
+    (:target :kura-r2-node/StorageNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set."))
+
+)

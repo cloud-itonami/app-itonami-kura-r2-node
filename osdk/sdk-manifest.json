@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kura-r2-node-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKuraR2Node",
+  "ontologySha256": "e4306f0597301074e0c47f594a09642c33d019acd055ddb38501596971d54bde",
+  "ontologyMetadataSha256": "5a978a79a09e38e40c3f879d70ff977d349635f22f559fb616864a06f93bf282",
+  "sdkTreeSha256": "b4eeec036bde7218e6f26305b62a03511bff766aabde4944a936f6d6805e3a70",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "10b14e546860f7c9f65b092dabfbbf50ca5fe1ef82181eeadd5afc223f4bedd2"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f792159ea9d33632fb9da89e36b39117f2b0c3e549f586b3a7fdbb5309c6f441"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "e224ccb21d0fff97ba0b6a5d11fa951fe5da3567960e8febcc2b02bae58df688"
+    },
+    {
+      "path": "sdk/ontology/actions/assignShardPlacement.ts",
+      "sha256": "ecefdf092282609f73d6ce14d08fc2c362f90dc4a8d61245fb15c2bf2ce2bce5"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateDurabilityRun.ts",
+      "sha256": "32577acc676e1cd55ea2cdcdb85bb4dec3ddea4b29a81f3c2f74fffec0ea3ddf"
+    },
+    {
+      "path": "sdk/ontology/actions/publishNodeDescriptor.ts",
+      "sha256": "1cc164d52adc2638471cae0db17424826b100b3a5d9f250d77bd3bc9c777de13"
+    },
+    {
+      "path": "sdk/ontology/actions/registerStorageNode.ts",
+      "sha256": "f7c92246ae59dabe810af27dc7247e600397db76b0d859399c51d804abe0975d"
+    },
+    {
+      "path": "sdk/ontology/actions/rotateNodeToken.ts",
+      "sha256": "af4396642ededb9c8486b6bca54f37993dbe8d07191f84d0bff46772e15cd047"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "ea8d692d2611d6633d57ae55b2ee13944e784e89fbb32682d3321de798a2b84f"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "7e48fb9cb2a4c6be818cabeb3ca0ed0fc373190218ead43cf1611fd9930e7a96"
+    },
+    {
+      "path": "sdk/ontology/objects/DurabilityRun.ts",
+      "sha256": "8fdd0cf93a4d4cf08f6cfd6f51439c3b7cc3cd5291d619d961caa7b77907d36b"
+    },
+    {
+      "path": "sdk/ontology/objects/FailureDomain.ts",
+      "sha256": "218ab98a2a44794261fec227ebda1088715ee546fdf89d136e319a5b9948d89a"
+    },
+    {
+      "path": "sdk/ontology/objects/NodeDescriptor.ts",
+      "sha256": "46354b3e64fcf63016c919e2b921a8afa0a5d686b6ed786aab43a3e5cf14e26c"
+    },
+    {
+      "path": "sdk/ontology/objects/ShardPlacement.ts",
+      "sha256": "5b41e15fb1ebfd0a4b87330cc2f86bc17efa6e209a2a869e2cf0d4ecf62aa4b5"
+    },
+    {
+      "path": "sdk/ontology/objects/StorageNode.ts",
+      "sha256": "093a7d8c9bcf6427edbdbff4bb0f7fb8e5b5227774d1ebca2ec07e3b759993d6"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

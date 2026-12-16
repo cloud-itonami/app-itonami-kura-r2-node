@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { StorageNode } from './StorageNode.js';
-import type { FailureDomain } from './FailureDomain.js';
+import type { DurabilityRun } from './DurabilityRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,34 @@ import type {
 
 export namespace ShardPlacement {
   export type PropertyKeys =
-    | 'assignedNode'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'placementId'
-    | 'placementTimestamp'
-    | 'replicationFactor'
-    | 'shardIndex'
+    | 'isReplicated'
+    | 'ontologyVerificationState'
+    | 'placedAt'
+    | 'placementWeight'
+    | 'repositoryAnchorId'
+    | 'shardId'
+    | 'targetNodeId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly domainContainingShard: $SingleLinkAccessor<FailureDomain>;
-    readonly shardsOnNode: StorageNode.ObjectSet;
+    readonly coveredByRun: $SingleLinkAccessor<DurabilityRun>;
+    readonly placementsOnNode: StorageNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedNode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignedNode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +55,15 @@ export namespace ShardPlacement {
     /**
      *   property status: active
      *
-     *   display name: 'DomainId'
-     */
-    readonly domainId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +79,45 @@ export namespace ShardPlacement {
     /**
      *   property status: active
      *
-     *   display name: 'PlacementId'
+     *   display name: 'IsReplicated'
      */
-    readonly placementId: $PropType['string'];
+    readonly isReplicated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlacementTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly placementTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReplicationFactor'
+     *   display name: 'PlacedAt'
      */
-    readonly replicationFactor: $PropType['integer'] | undefined;
+    readonly placedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShardIndex'
+     *   display name: 'PlacementWeight'
      */
-    readonly shardIndex: $PropType['integer'] | undefined;
+    readonly placementWeight: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShardId'
+     */
+    readonly shardId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetNodeId'
+     */
+    readonly targetNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +151,16 @@ export interface ShardPlacement extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ShardPlacement';
-  primaryKeyApiName: 'placementId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ShardPlacement.ObjectSet;
     props: ShardPlacement.Props;
     linksType: ShardPlacement.Links;
     strictProps: ShardPlacement.StrictProps;
-    requiredProps: 'placementId';
+    requiredProps: 'entityId';
     apiName: 'ShardPlacement';
-    description: 'A record mapping a logical shard to a physical storage node, enforcing the n=26 / tolerance-7 layout across 4 failure domains.';
+    description: 'A placement record mapping a shard to a specific storage node within a failure domain.';
     displayName: 'Shard Placement';
     icon: {
       type: 'blueprint';
@@ -148,25 +169,25 @@ export interface ShardPlacement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      domainContainingShard: $ObjectMetadata.Link<FailureDomain, false>;
-      shardsOnNode: $ObjectMetadata.Link<StorageNode, true>;
+      coveredByRun: $ObjectMetadata.Link<DurabilityRun, false>;
+      placementsOnNode: $ObjectMetadata.Link<StorageNode, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'placementId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedNode'
+       *   display name: 'CanonicalTargetId'
        */
-      assignedNode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +197,15 @@ export interface ShardPlacement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DomainId'
-       */
-      domainId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +221,45 @@ export interface ShardPlacement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlacementId'
+       *   display name: 'IsReplicated'
        */
-      placementId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isReplicated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlacementTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      placementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReplicationFactor'
+       *   display name: 'PlacedAt'
        */
-      replicationFactor: $PropertyDef<'integer', 'nullable', 'single'>;
+      placedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShardIndex'
+       *   display name: 'PlacementWeight'
        */
-      shardIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      placementWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShardId'
+       */
+      shardId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetNodeId'
+       */
+      targetNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +275,7 @@ export interface ShardPlacement extends $ObjectTypeDefinition {
     };
     rid: 'ri.ShardPlacement';
     status: 'ACTIVE';
-    titleProperty: 'placementId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const ShardPlacement = {
   type: 'object',
   apiName: 'ShardPlacement',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'placementId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ShardPlacement',

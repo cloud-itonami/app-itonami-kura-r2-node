@@ -2,7 +2,7 @@
   "actionTypes": {
     "assign-shard-placement": {
       "apiName": "assign-shard-placement",
-      "description": "Assign a logical shard to a storage node, enforcing the n=26 / tolerance-7 layout across failure domains.",
+      "description": "Assigns a shard to a specific storage node within a failure domain according to the target layout.",
       "displayName": "Assign Shard Placement",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "assignedNode": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssignedNode",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -29,21 +29,21 @@
           "required": true,
           "typeClasses": []
         },
-        "domainId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DomainId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -109,39 +109,66 @@
             }
           }
         },
-        "placementId": {
+        "isReplicated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsReplicated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlacementId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "placementTimestamp": {
+        "placedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "PlacementTimestamp",
+          "displayName": "PlacedAt",
           "required": false,
           "typeClasses": []
         },
-        "replicationFactor": {
+        "placementWeight": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "ReplicationFactor",
+          "displayName": "PlacementWeight",
           "required": true,
           "typeClasses": []
         },
-        "shardIndex": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ShardIndex",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shardId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShardId",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetNodeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetNodeId",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "initiate-durability-run": {
       "apiName": "initiate-durability-run",
-      "description": "Start a durability verification pass that reads shards from R2 and validates checksums across the fleet.",
+      "description": "Starts a durability verification pass across all shards assigned to the fleet.",
       "displayName": "Initiate Durability Run",
       "operations": [
         {
@@ -178,13 +205,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CompletedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -202,6 +238,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -267,13 +312,22 @@
             }
           }
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "runStatus": {
@@ -282,16 +336,16 @@
           },
           "description": "",
           "displayName": "RunStatus",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "shardsCorrupted": {
+        "shardsFailed": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ShardsCorrupted",
-          "required": false,
+          "displayName": "ShardsFailed",
+          "required": true,
           "typeClasses": []
         },
         "shardsVerified": {
@@ -309,7 +363,7 @@
           },
           "description": "",
           "displayName": "StartedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "publish-node-descriptor": {
       "apiName": "publish-node-descriptor",
-      "description": "Publish or refresh the public descriptor document served at /descriptor for a storage node.",
+      "description": "Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.",
       "displayName": "Publish Node Descriptor",
       "operations": [
         {
@@ -345,12 +399,21 @@
         }
       ],
       "parameters": {
-        "advertisedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AdvertisedAt",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capacityBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CapacityBytes",
           "required": true,
           "typeClasses": []
         },
@@ -363,12 +426,12 @@
           "required": true,
           "typeClasses": []
         },
-        "descriptorId": {
+        "descriptorVersion": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "DescriptorId",
+          "displayName": "DescriptorVersion",
           "required": true,
           "typeClasses": []
         },
@@ -381,12 +444,12 @@
           "required": true,
           "typeClasses": []
         },
-        "endpointUrl": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EndpointUrl",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -452,21 +515,21 @@
             }
           }
         },
-        "isReachable": {
+        "isCurrent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReachable",
+          "displayName": "IsCurrent",
           "required": false,
           "typeClasses": []
         },
-        "nodeId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -477,6 +540,24 @@
           "description": "",
           "displayName": "ProtocolVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +584,7 @@
     },
     "register-storage-node": {
       "apiName": "register-storage-node",
-      "description": "Register a new storage node (physical or Worker-backed) into the fleet, assigning it to a failure domain and generating its bearer token.",
+      "description": "Registers a new kura storage node into the fleet with its URL, token hash, and failure domain assignment.",
       "displayName": "Register Storage Node",
       "operations": [
         {
@@ -512,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -527,6 +617,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -557,13 +656,13 @@
             }
           }
         },
-        "failureDomain": {
+        "failureDomainId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FailureDomain",
-          "required": true,
+          "displayName": "FailureDomainId",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -601,39 +700,12 @@
             }
           }
         },
-        "hostname": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Hostname",
-          "required": true,
-          "typeClasses": []
-        },
-        "isWorkerBacked": {
+        "isOnline": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsWorkerBacked",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastHeartbeat": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastHeartbeat",
-          "required": false,
-          "typeClasses": []
-        },
-        "nodeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "NodeId",
+          "displayName": "IsOnline",
           "required": true,
           "typeClasses": []
         },
@@ -643,24 +715,42 @@
           },
           "description": "",
           "displayName": "NodeTokenHash",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "placementId": {
+        "nodeUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlacementId",
-          "required": false,
+          "displayName": "NodeUrl",
+          "required": true,
           "typeClasses": []
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -688,7 +778,7 @@
     },
     "rotate-node-token": {
       "apiName": "rotate-node-token",
-      "description": "Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.",
+      "description": "Invalidates the current bearer token and issues a new one for a storage node.",
       "displayName": "Rotate Node Token",
       "operations": [
         {
@@ -697,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -712,6 +811,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -742,13 +850,13 @@
             }
           }
         },
-        "failureDomain": {
+        "failureDomainId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FailureDomain",
-          "required": true,
+          "displayName": "FailureDomainId",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -786,39 +894,12 @@
             }
           }
         },
-        "hostname": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Hostname",
-          "required": true,
-          "typeClasses": []
-        },
-        "isWorkerBacked": {
+        "isOnline": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsWorkerBacked",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastHeartbeat": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastHeartbeat",
-          "required": false,
-          "typeClasses": []
-        },
-        "nodeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "NodeId",
+          "displayName": "IsOnline",
           "required": true,
           "typeClasses": []
         },
@@ -828,24 +909,42 @@
           },
           "description": "",
           "displayName": "NodeTokenHash",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "placementId": {
+        "nodeUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlacementId",
-          "required": false,
+          "displayName": "NodeUrl",
+          "required": true,
           "typeClasses": []
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -874,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kura-r2-node under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DurabilityRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -993,11 +1084,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "nodesCovered",
+          "apiName": "shardsCovered",
           "cardinality": "MANY",
-          "displayName": "nodesCovered",
-          "linkTypeRid": "ri.DurabilityRun.durability-run-covers-node.StorageNode",
-          "objectTypeApiName": "StorageNode",
+          "displayName": "shardsCovered",
+          "linkTypeRid": "ri.DurabilityRun.durability-run-covers-shard.ShardPlacement",
+          "objectTypeApiName": "ShardPlacement",
           "status": "ACTIVE"
         }
       ],
@@ -1005,7 +1096,7 @@
         "aliases": [],
         "apiName": "DurabilityRun",
         "datasources": [],
-        "description": "A scheduled or ad-hoc durability verification pass that reads shards from R2 and validates checksums across the fleet.",
+        "description": "An orchestrated durability verification pass across shards and nodes.",
         "displayName": "Durability Run",
         "icon": {
           "color": "#2D72D2",
@@ -1013,8 +1104,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "runId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DurabilityRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1051,6 +1154,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.DurabilityRun.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1075,12 +1190,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.DurabilityRun.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DurabilityRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DurabilityRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1099,12 +1226,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shardsCorrupted": {
+          "shardsFailed": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ShardsCorrupted",
-            "rid": "ri.DurabilityRun.shardsCorrupted",
+            "displayName": "ShardsFailed",
+            "rid": "ri.DurabilityRun.shardsFailed",
             "status": {
               "type": "active"
             },
@@ -1162,14 +1289,14 @@
         },
         "rid": "ri.DurabilityRun",
         "status": "ACTIVE",
-        "titleProperty": "runId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "FailureDomain": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1178,20 +1305,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "domainOfNode",
+          "apiName": "failureDomain",
           "cardinality": "ONE",
-          "displayName": "domainOfNode",
-          "foreignKeyPropertyApiName": "nodeId",
-          "linkTypeRid": "ri.StorageNode.node-assigned-to-domain.FailureDomain",
+          "displayName": "failureDomain",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.StorageNode.node-belongs-to-failure-domain.FailureDomain",
           "objectTypeApiName": "StorageNode",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "shardPlacements",
-          "cardinality": "MANY",
-          "displayName": "shardPlacements",
-          "linkTypeRid": "ri.FailureDomain.domain-contains-shard.ShardPlacement",
-          "objectTypeApiName": "ShardPlacement",
           "status": "ACTIVE"
         }
       ],
@@ -1199,7 +1318,7 @@
         "aliases": [],
         "apiName": "FailureDomain",
         "datasources": [],
-        "description": "A logical grouping of storage nodes that share a common failure mode; the fleet requires 4 domains × tolerance 7 ≥ 26 nodes.",
+        "description": "An isolation boundary grouping storage nodes that share a common failure mode.",
         "displayName": "Failure Domain",
         "icon": {
           "color": "#2D72D2",
@@ -1207,26 +1326,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "domainId",
+        "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.FailureDomain.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FailureDomain.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainId": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DomainId",
-            "rid": "ri.FailureDomain.domainId",
+            "displayName": "CreatedAt",
+            "rid": "ri.FailureDomain.createdAt",
             "status": {
               "type": "active"
             },
@@ -1257,6 +1376,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.FailureDomain.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1281,6 +1412,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.FailureDomain.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "nodeCount": {
             "dataType": {
               "type": "integer"
@@ -1293,12 +1436,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.FailureDomain.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FailureDomain.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FailureDomain.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1344,14 +1499,14 @@
         },
         "rid": "ri.FailureDomain",
         "status": "ACTIVE",
-        "titleProperty": "domainId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "NodeDescriptor": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1360,11 +1515,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "advertisingNode",
-          "cardinality": "ONE",
-          "displayName": "advertisingNode",
-          "foreignKeyPropertyApiName": "nodeId",
-          "linkTypeRid": "ri.StorageNode.node-advertises-descriptor.NodeDescriptor",
+          "apiName": "descriptorsForNode",
+          "cardinality": "MANY",
+          "displayName": "descriptorsForNode",
+          "linkTypeRid": "ri.NodeDescriptor.node-descriptor-for-node.StorageNode",
           "objectTypeApiName": "StorageNode",
           "status": "ACTIVE"
         }
@@ -1373,7 +1527,7 @@
         "aliases": [],
         "apiName": "NodeDescriptor",
         "datasources": [],
-        "description": "The public descriptor document served at /descriptor without authentication, advertising node capabilities and endpoint.",
+        "description": "A published descriptor containing metadata and capabilities for a storage node.",
         "displayName": "Node Descriptor",
         "icon": {
           "color": "#2D72D2",
@@ -1381,14 +1535,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "descriptorId",
+        "primaryKey": "entityId",
         "properties": {
-          "advertisedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AdvertisedAt",
-            "rid": "ri.NodeDescriptor.advertisedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NodeDescriptor.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CapacityBytes",
+            "rid": "ri.NodeDescriptor.capacityBytes",
             "status": {
               "type": "active"
             },
@@ -1407,12 +1573,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "descriptorId": {
+          "descriptorVersion": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "DescriptorId",
-            "rid": "ri.NodeDescriptor.descriptorId",
+            "displayName": "DescriptorVersion",
+            "rid": "ri.NodeDescriptor.descriptorVersion",
             "status": {
               "type": "active"
             },
@@ -1431,12 +1597,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "endpointUrl": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EndpointUrl",
-            "rid": "ri.NodeDescriptor.endpointUrl",
+            "displayName": "EntityId",
+            "rid": "ri.NodeDescriptor.entityId",
             "status": {
               "type": "active"
             },
@@ -1467,24 +1633,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReachable": {
+          "isCurrent": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReachable",
-            "rid": "ri.NodeDescriptor.isReachable",
+            "displayName": "IsCurrent",
+            "rid": "ri.NodeDescriptor.isCurrent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nodeId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeId",
-            "rid": "ri.NodeDescriptor.nodeId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NodeDescriptor.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1497,6 +1663,30 @@
             },
             "displayName": "ProtocolVersion",
             "rid": "ri.NodeDescriptor.protocolVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.NodeDescriptor.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NodeDescriptor.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1530,14 +1720,14 @@
         },
         "rid": "ri.NodeDescriptor",
         "status": "ACTIVE",
-        "titleProperty": "descriptorId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "ShardPlacement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1546,20 +1736,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "shardsOnNode",
+          "apiName": "placementsOnNode",
           "cardinality": "MANY",
-          "displayName": "shardsOnNode",
+          "displayName": "placementsOnNode",
           "linkTypeRid": "ri.ShardPlacement.shard-placed-on-node.StorageNode",
           "objectTypeApiName": "StorageNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "domainContainingShard",
+          "apiName": "coveredByRun",
           "cardinality": "ONE",
-          "displayName": "domainContainingShard",
-          "foreignKeyPropertyApiName": "domainId",
-          "linkTypeRid": "ri.FailureDomain.domain-contains-shard.ShardPlacement",
-          "objectTypeApiName": "FailureDomain",
+          "displayName": "coveredByRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DurabilityRun.durability-run-covers-shard.ShardPlacement",
+          "objectTypeApiName": "DurabilityRun",
           "status": "ACTIVE"
         }
       ],
@@ -1567,7 +1757,7 @@
         "aliases": [],
         "apiName": "ShardPlacement",
         "datasources": [],
-        "description": "A record mapping a logical shard to a physical storage node, enforcing the n=26 / tolerance-7 layout across 4 failure domains.",
+        "description": "A placement record mapping a shard to a specific storage node within a failure domain.",
         "displayName": "Shard Placement",
         "icon": {
           "color": "#2D72D2",
@@ -1575,14 +1765,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "placementId",
+        "primaryKey": "entityId",
         "properties": {
-          "assignedNode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssignedNode",
-            "rid": "ri.ShardPlacement.assignedNode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ShardPlacement.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1601,24 +1791,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DomainId",
-            "rid": "ri.ShardPlacement.domainId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ShardPlacement.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ShardPlacement.entityId",
             "status": {
               "type": "active"
             },
@@ -1649,48 +1839,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "placementId": {
+          "isReplicated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReplicated",
+            "rid": "ri.ShardPlacement.isReplicated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlacementId",
-            "rid": "ri.ShardPlacement.placementId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ShardPlacement.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "placementTimestamp": {
+          "placedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PlacementTimestamp",
-            "rid": "ri.ShardPlacement.placementTimestamp",
+            "displayName": "PlacedAt",
+            "rid": "ri.ShardPlacement.placedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "replicationFactor": {
+          "placementWeight": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "ReplicationFactor",
-            "rid": "ri.ShardPlacement.replicationFactor",
+            "displayName": "PlacementWeight",
+            "rid": "ri.ShardPlacement.placementWeight",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shardIndex": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ShardIndex",
-            "rid": "ri.ShardPlacement.shardIndex",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ShardPlacement.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shardId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShardId",
+            "rid": "ri.ShardPlacement.shardId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetNodeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetNodeId",
+            "rid": "ri.ShardPlacement.targetNodeId",
             "status": {
               "type": "active"
             },
@@ -1724,14 +1950,14 @@
         },
         "rid": "ri.ShardPlacement",
         "status": "ACTIVE",
-        "titleProperty": "placementId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "StorageNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1743,34 +1969,44 @@
           "apiName": "nodesInDomain",
           "cardinality": "MANY",
           "displayName": "nodesInDomain",
-          "linkTypeRid": "ri.StorageNode.node-assigned-to-domain.FailureDomain",
+          "linkTypeRid": "ri.StorageNode.node-belongs-to-failure-domain.FailureDomain",
           "objectTypeApiName": "FailureDomain",
           "status": "ACTIVE"
         },
         {
-          "apiName": "nodeHoldingShard",
+          "apiName": "placedOnNode",
           "cardinality": "ONE",
-          "displayName": "nodeHoldingShard",
-          "foreignKeyPropertyApiName": "placementId",
+          "displayName": "placedOnNode",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ShardPlacement.shard-placed-on-node.StorageNode",
           "objectTypeApiName": "ShardPlacement",
           "status": "ACTIVE"
         },
         {
-          "apiName": "descriptors",
-          "cardinality": "MANY",
-          "displayName": "descriptors",
-          "linkTypeRid": "ri.StorageNode.node-advertises-descriptor.NodeDescriptor",
+          "apiName": "describedNode",
+          "cardinality": "ONE",
+          "displayName": "describedNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.NodeDescriptor.node-descriptor-for-node.StorageNode",
           "objectTypeApiName": "NodeDescriptor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "runsCoveringNode",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "runsCoveringNode",
-          "foreignKeyPropertyApiName": "runId",
-          "linkTypeRid": "ri.DurabilityRun.durability-run-covers-node.StorageNode",
-          "objectTypeApiName": "DurabilityRun",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kura-r2-node-to-repository-anchor.StorageNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kura-r2-node-to-canonical-parent.StorageNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1778,7 +2014,7 @@
         "aliases": [],
         "apiName": "StorageNode",
         "datasources": [],
-        "description": "A kura storage node instance — either a physical machine (e.g. Mac mini in Fukuoka) or a Cloudflare Worker backed by an R2 bucket.",
+        "description": "A registered kura storage node reachable over the kura HTTP protocol, backed by an R2 bucket or physical hardware.",
         "displayName": "Storage Node",
         "icon": {
           "color": "#2D72D2",
@@ -1786,8 +2022,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "nodeId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StorageNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1812,6 +2060,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.StorageNode.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1824,12 +2084,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "failureDomain": {
+          "failureDomainId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FailureDomain",
-            "rid": "ri.StorageNode.failureDomain",
+            "displayName": "FailureDomainId",
+            "rid": "ri.StorageNode.failureDomainId",
             "status": {
               "type": "active"
             },
@@ -1848,48 +2108,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hostname": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Hostname",
-            "rid": "ri.StorageNode.hostname",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isWorkerBacked": {
+          "isOnline": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsWorkerBacked",
-            "rid": "ri.StorageNode.isWorkerBacked",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastHeartbeat": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.StorageNode.lastHeartbeat",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "nodeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "NodeId",
-            "rid": "ri.StorageNode.nodeId",
+            "displayName": "IsOnline",
+            "rid": "ri.StorageNode.isOnline",
             "status": {
               "type": "active"
             },
@@ -1908,24 +2132,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "placementId": {
+          "nodeUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlacementId",
-            "rid": "ri.StorageNode.placementId",
+            "displayName": "NodeUrl",
+            "rid": "ri.StorageNode.nodeUrl",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.StorageNode.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StorageNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.StorageNode.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StorageNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1959,57 +2207,179 @@
         },
         "rid": "ri.StorageNode",
         "status": "ACTIVE",
-        "titleProperty": "nodeId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kuraR2NodeGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kuraR2NodeGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kura-r2-node-to-repository-anchor.StorageNode",
+          "objectTypeApiName": "StorageNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kuraR2NodeDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kuraR2NodeDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kura-r2-node-to-canonical-parent.StorageNode",
+          "objectTypeApiName": "StorageNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKuraR2Node",
-    "description": "Ontology for a kura storage node whose disk is an R2 bucket, covering node registration, shard placement, token-gated HTTP serving, and fleet failure-domain topology.",
+    "description": "Ontology for a kura storage node whose disk is an R2 bucket, covering node registration, shard placement, durability runs, failure domains, and node descriptors.",
     "displayName": "Kura R2 Storage Node",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kura-r2-node-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

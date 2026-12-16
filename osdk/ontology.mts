@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kura-r2-node under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,24 @@ export const objStorageNode = defineObject({
   apiName: "StorageNode",
   displayName: "Storage Node",
   pluralDisplayName: "Storage Nodes",
-  description: "A kura storage node instance — either a physical machine (e.g. Mac mini in Fukuoka) or a Cloudflare Worker backed by an R2 bucket.",
-  primaryKeyPropertyApiName: "nodeId",
-  titlePropertyApiName: "nodeId",
+  description: "A registered kura storage node reachable over the kura HTTP protocol, backed by an R2 bucket or physical hardware.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    nodeId: str(),
-    hostname: str(),
-    failureDomain: str(),
-    isWorkerBacked: bool(),
-    lastHeartbeat: ts(),
+    entityId: str(),
+    nodeUrl: str(),
     nodeTokenHash: str(),
-    placementId: str(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isOnline: bool(),
+    registeredAt: ts(),
+    failureDomainId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,68 +155,24 @@ export const objShardPlacement = defineObject({
   apiName: "ShardPlacement",
   displayName: "Shard Placement",
   pluralDisplayName: "Shard Placements",
-  description: "A record mapping a logical shard to a physical storage node, enforcing the n=26 / tolerance-7 layout across 4 failure domains.",
-  primaryKeyPropertyApiName: "placementId",
-  titlePropertyApiName: "placementId",
+  description: "A placement record mapping a shard to a specific storage node within a failure domain.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    placementId: str(),
-    shardIndex: int(),
-    assignedNode: str(),
-    replicationFactor: int(),
-    placementTimestamp: ts(),
-    domainId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFailureDomain = defineObject({
-  apiName: "FailureDomain",
-  displayName: "Failure Domain",
-  pluralDisplayName: "Failure Domains",
-  description: "A logical grouping of storage nodes that share a common failure mode; the fleet requires 4 domains × tolerance 7 ≥ 26 nodes.",
-  primaryKeyPropertyApiName: "domainId",
-  titlePropertyApiName: "domainId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    domainId: str(),
-    domainLabel: str(),
-    tolerance: int(),
-    nodeCount: int(),
-    nodeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objNodeDescriptor = defineObject({
-  apiName: "NodeDescriptor",
-  displayName: "Node Descriptor",
-  pluralDisplayName: "Node Descriptors",
-  description: "The public descriptor document served at /descriptor without authentication, advertising node capabilities and endpoint.",
-  primaryKeyPropertyApiName: "descriptorId",
-  titlePropertyApiName: "descriptorId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    descriptorId: str(),
-    protocolVersion: str(),
-    endpointUrl: str(),
-    advertisedAt: ts(),
-    isReachable: bool(),
-    nodeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    shardId: str(),
+    targetNodeId: str(),
+    placementWeight: dbl(),
+    isReplicated: bool(),
+    placedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,28 +182,84 @@ export const objDurabilityRun = defineObject({
   apiName: "DurabilityRun",
   displayName: "Durability Run",
   pluralDisplayName: "Durability Runs",
-  description: "A scheduled or ad-hoc durability verification pass that reads shards from R2 and validates checksums across the fleet.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  description: "An orchestrated durability verification pass across shards and nodes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
+    entityId: str(),
+    runStatus: str(),
+    shardsVerified: int(),
+    shardsFailed: int(),
     startedAt: ts(),
     completedAt: ts(),
-    shardsVerified: int(),
-    shardsCorrupted: int(),
-    runStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkNodeAssignedToDomain = defineLink({
-  apiName: "nodeAssignedToDomain",
+export const objFailureDomain = defineObject({
+  apiName: "FailureDomain",
+  displayName: "Failure Domain",
+  pluralDisplayName: "Failure Domains",
+  description: "An isolation boundary grouping storage nodes that share a common failure mode.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    domainLabel: str(),
+    tolerance: int(),
+    nodeCount: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objNodeDescriptor = defineObject({
+  apiName: "NodeDescriptor",
+  displayName: "Node Descriptor",
+  pluralDisplayName: "Node Descriptors",
+  description: "A published descriptor containing metadata and capabilities for a storage node.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    descriptorVersion: int(),
+    protocolVersion: str(),
+    capacityBytes: int(),
+    publishedAt: ts(),
+    isCurrent: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkNodeBelongsToFailureDomain = defineLink({
+  apiName: "nodeBelongsToFailureDomain",
   one: {
     object: objStorageNode,
     metadata: {
@@ -215,13 +272,13 @@ export const linkNodeAssignedToDomain = defineLink({
   toMany: {
     object: objFailureDomain,
     metadata: {
-      apiName: "domainOfNode",
-      displayName: "domainOfNode",
-      pluralDisplayName: "domainOfNode",
+      apiName: "failureDomain",
+      displayName: "failureDomain",
+      pluralDisplayName: "failureDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "nodeId",
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkShardPlacedOnNode = defineLink({
@@ -229,123 +286,127 @@ export const linkShardPlacedOnNode = defineLink({
   one: {
     object: objShardPlacement,
     metadata: {
-      apiName: "shardsOnNode",
-      displayName: "shardsOnNode",
-      pluralDisplayName: "shardsOnNode",
+      apiName: "placementsOnNode",
+      displayName: "placementsOnNode",
+      pluralDisplayName: "placementsOnNode",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objStorageNode,
     metadata: {
-      apiName: "nodeHoldingShard",
-      displayName: "nodeHoldingShard",
-      pluralDisplayName: "nodeHoldingShard",
+      apiName: "placedOnNode",
+      displayName: "placedOnNode",
+      pluralDisplayName: "placedOnNode",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "placementId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkNodeAdvertisesDescriptor = defineLink({
-  apiName: "nodeAdvertisesDescriptor",
-  one: {
-    object: objStorageNode,
-    metadata: {
-      apiName: "descriptors",
-      displayName: "descriptors",
-      pluralDisplayName: "descriptors",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objNodeDescriptor,
-    metadata: {
-      apiName: "advertisingNode",
-      displayName: "advertisingNode",
-      pluralDisplayName: "advertisingNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "nodeId",
-});
-
-export const linkDurabilityRunCoversNode = defineLink({
-  apiName: "durabilityRunCoversNode",
+export const linkDurabilityRunCoversShard = defineLink({
+  apiName: "durabilityRunCoversShard",
   one: {
     object: objDurabilityRun,
     metadata: {
-      apiName: "nodesCovered",
-      displayName: "nodesCovered",
-      pluralDisplayName: "nodesCovered",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objStorageNode,
-    metadata: {
-      apiName: "runsCoveringNode",
-      displayName: "runsCoveringNode",
-      pluralDisplayName: "runsCoveringNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "runId",
-});
-
-export const linkDomainContainsShard = defineLink({
-  apiName: "domainContainsShard",
-  one: {
-    object: objFailureDomain,
-    metadata: {
-      apiName: "shardPlacements",
-      displayName: "shardPlacements",
-      pluralDisplayName: "shardPlacements",
+      apiName: "shardsCovered",
+      displayName: "shardsCovered",
+      pluralDisplayName: "shardsCovered",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objShardPlacement,
     metadata: {
-      apiName: "domainContainingShard",
-      displayName: "domainContainingShard",
-      pluralDisplayName: "domainContainingShard",
+      apiName: "coveredByRun",
+      displayName: "coveredByRun",
+      pluralDisplayName: "coveredByRun",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "domainId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkNodeDescriptorForNode = defineLink({
+  apiName: "nodeDescriptorForNode",
+  one: {
+    object: objNodeDescriptor,
+    metadata: {
+      apiName: "descriptorsForNode",
+      displayName: "descriptorsForNode",
+      pluralDisplayName: "descriptorsForNode",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStorageNode,
+    metadata: {
+      apiName: "describedNode",
+      displayName: "describedNode",
+      pluralDisplayName: "describedNode",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kuraR2NodeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kuraR2NodeGovernedRecords",
+      displayName: "kuraR2NodeGovernedRecords",
+      pluralDisplayName: "kuraR2NodeGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStorageNode,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kuraR2NodeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kuraR2NodeDomainItems",
+      displayName: "kuraR2NodeDomainItems",
+      pluralDisplayName: "kuraR2NodeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStorageNode,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterStorageNode = defineCreateObjectAction({
   objectType: objStorageNode,
   apiName: "register-storage-node",
   displayName: "Register Storage Node",
-  description: "Register a new storage node (physical or Worker-backed) into the fleet, assigning it to a failure domain and generating its bearer token.",
+  description: "Registers a new kura storage node into the fleet with its URL, token hash, and failure domain assignment.",
   status: "active",
   parameterConfiguration: {
-    nodeId: reqStr(),
-    hostname: reqStr(),
-    failureDomain: reqStr(),
-    isWorkerBacked: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAssignShardPlacement = defineCreateObjectAction({
-  objectType: objShardPlacement,
-  apiName: "assign-shard-placement",
-  displayName: "Assign Shard Placement",
-  description: "Assign a logical shard to a storage node, enforcing the n=26 / tolerance-7 layout across failure domains.",
-  status: "active",
-  parameterConfiguration: {
-    placementId: reqStr(),
-    shardIndex: reqInt(),
-    assignedNode: reqStr(),
-    replicationFactor: reqInt(),
+    entityId: reqStr(),
+    nodeUrl: reqStr(),
+    nodeTokenHash: reqStr(),
+    isOnline: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,13 +419,13 @@ export const actionInitiateDurabilityRun = defineCreateObjectAction({
   objectType: objDurabilityRun,
   apiName: "initiate-durability-run",
   displayName: "Initiate Durability Run",
-  description: "Start a durability verification pass that reads shards from R2 and validates checksums across the fleet.",
+  description: "Starts a durability verification pass across all shards assigned to the fleet.",
   status: "active",
   parameterConfiguration: {
-    runId: reqStr(),
-    startedAt: reqTs(),
-    completedAt: reqTs(),
+    entityId: reqStr(),
+    runStatus: reqStr(),
     shardsVerified: reqInt(),
+    shardsFailed: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,13 +438,13 @@ export const actionPublishNodeDescriptor = defineCreateObjectAction({
   objectType: objNodeDescriptor,
   apiName: "publish-node-descriptor",
   displayName: "Publish Node Descriptor",
-  description: "Publish or refresh the public descriptor document served at /descriptor for a storage node.",
+  description: "Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.",
   status: "active",
   parameterConfiguration: {
-    descriptorId: reqStr(),
+    entityId: reqStr(),
+    descriptorVersion: reqInt(),
     protocolVersion: reqStr(),
-    endpointUrl: reqStr(),
-    advertisedAt: reqTs(),
+    capacityBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +457,32 @@ export const actionRotateNodeToken = defineCreateObjectAction({
   objectType: objStorageNode,
   apiName: "rotate-node-token",
   displayName: "Rotate Node Token",
-  description: "Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.",
+  description: "Invalidates the current bearer token and issues a new one for a storage node.",
   status: "active",
   parameterConfiguration: {
-    nodeId: reqStr(),
-    hostname: reqStr(),
-    failureDomain: reqStr(),
-    isWorkerBacked: reqBool(),
+    entityId: reqStr(),
+    nodeUrl: reqStr(),
+    nodeTokenHash: reqStr(),
+    isOnline: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAssignShardPlacement = defineCreateObjectAction({
+  objectType: objShardPlacement,
+  apiName: "assign-shard-placement",
+  displayName: "Assign Shard Placement",
+  description: "Assigns a shard to a specific storage node within a failure domain according to the target layout.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    shardId: reqStr(),
+    targetNodeId: reqStr(),
+    placementWeight: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

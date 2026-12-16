@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StorageNode } from './StorageNode.js';
+import type { ShardPlacement } from './ShardPlacement.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace DurabilityRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runStatus'
-    | 'shardsCorrupted'
+    | 'shardsFailed'
     | 'shardsVerified'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly nodesCovered: StorageNode.ObjectSet;
+    readonly shardsCovered: ShardPlacement.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +65,12 @@ export namespace DurabilityRun {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,9 +83,15 @@ export namespace DurabilityRun {
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +101,9 @@ export namespace DurabilityRun {
     /**
      *   property status: active
      *
-     *   display name: 'ShardsCorrupted'
+     *   display name: 'ShardsFailed'
      */
-    readonly shardsCorrupted: $PropType['integer'] | undefined;
+    readonly shardsFailed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DurabilityRun';
-  primaryKeyApiName: 'runId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DurabilityRun.ObjectSet;
     props: DurabilityRun.Props;
     linksType: DurabilityRun.Links;
     strictProps: DurabilityRun.StrictProps;
-    requiredProps: 'runId';
+    requiredProps: 'entityId';
     apiName: 'DurabilityRun';
-    description: 'A scheduled or ad-hoc durability verification pass that reads shards from R2 and validates checksums across the fleet.';
+    description: 'An orchestrated durability verification pass across shards and nodes.';
     displayName: 'Durability Run';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      nodesCovered: $ObjectMetadata.Link<StorageNode, true>;
+      shardsCovered: $ObjectMetadata.Link<ShardPlacement, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +206,12 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,9 +224,15 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +242,9 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ShardsCorrupted'
+       *   display name: 'ShardsFailed'
        */
-      shardsCorrupted: $PropertyDef<'integer', 'nullable', 'single'>;
+      shardsFailed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface DurabilityRun extends $ObjectTypeDefinition {
     };
     rid: 'ri.DurabilityRun';
     status: 'ACTIVE';
-    titleProperty: 'runId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const DurabilityRun = {
   type: 'object',
   apiName: 'DurabilityRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DurabilityRun',

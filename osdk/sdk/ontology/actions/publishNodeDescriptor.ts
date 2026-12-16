@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishNodeDescriptor {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    advertisedAt: {
-      displayName: 'AdvertisedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capacityBytes: {
+      displayName: 'CapacityBytes';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,11 +29,11 @@ export namespace publishNodeDescriptor {
       nullable: false;
       type: 'timestamp';
     };
-    descriptorId: {
-      displayName: 'DescriptorId';
+    descriptorVersion: {
+      displayName: 'DescriptorVersion';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,8 +41,8 @@ export namespace publishNodeDescriptor {
       nullable: false;
       type: 'boolean';
     };
-    endpointUrl: {
-      displayName: 'EndpointUrl';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,14 +59,14 @@ export namespace publishNodeDescriptor {
       nullable: false;
       type: 'string';
     };
-    isReachable: {
-      displayName: 'IsReachable';
+    isCurrent: {
+      displayName: 'IsCurrent';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    nodeId: {
-      displayName: 'NodeId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -69,6 +75,18 @@ export namespace publishNodeDescriptor {
       displayName: 'ProtocolVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace publishNodeDescriptor {
   };
 
   /**
-   * Publish or refresh the public descriptor document served at /descriptor for a storage node.
+   * Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.
    */
   export interface Params {
-    readonly advertisedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capacityBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly descriptorId: ActionParam.PrimitiveType<'string'>;
+    readonly descriptorVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointUrl: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReachable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCurrent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly nodeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly protocolVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace publishNodeDescriptor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish or refresh the public descriptor document served at /descriptor for a storage node.
+     * Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishNodeDescriptor.Params,
@@ -132,29 +156,32 @@ export namespace publishNodeDescriptor {
 }
 
 /**
- * Publish or refresh the public descriptor document served at /descriptor for a storage node.
+ * Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} advertisedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} capacityBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} descriptorId
+ * @param {ActionParam.PrimitiveType<"integer">} descriptorVersion
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointUrl
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReachable]
- * @param {ActionParam.PrimitiveType<"string">} [nodeId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrent]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} protocolVersion
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishNodeDescriptor extends ActionDefinition<publishNodeDescriptor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishNodeDescriptor';
-    description: 'Publish or refresh the public descriptor document served at /descriptor for a storage node.';
+    description: 'Publishes or updates the descriptor for a storage node, advertising its capabilities and protocol version.';
     displayName: 'Publish Node Descriptor';
     modifiedEntities: {
       NodeDescriptor: {

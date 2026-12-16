@@ -17,30 +17,39 @@ import type {
 
 export namespace NodeDescriptor {
   export type PropertyKeys =
-    | 'advertisedAt'
+    | 'canonicalTargetId'
+    | 'capacityBytes'
     | 'createdAt'
-    | 'descriptorId'
+    | 'descriptorVersion'
     | 'egressPermitted'
-    | 'endpointUrl'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReachable'
-    | 'nodeId'
+    | 'isCurrent'
+    | 'ontologyVerificationState'
     | 'protocolVersion'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly advertisingNode: $SingleLinkAccessor<StorageNode>;
+    readonly descriptorsForNode: StorageNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdvertisedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly advertisedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityBytes'
+     */
+    readonly capacityBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +59,9 @@ export namespace NodeDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'DescriptorId'
+     *   display name: 'DescriptorVersion'
      */
-    readonly descriptorId: $PropType['string'];
+    readonly descriptorVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +71,9 @@ export namespace NodeDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointUrl'
+     *   display name: 'EntityId'
      */
-    readonly endpointUrl: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace NodeDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'IsReachable'
+     *   display name: 'IsCurrent'
      */
-    readonly isReachable: $PropType['boolean'] | undefined;
+    readonly isCurrent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nodeId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProtocolVersion'
      */
     readonly protocolVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'NodeDescriptor';
-  primaryKeyApiName: 'descriptorId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: NodeDescriptor.ObjectSet;
     props: NodeDescriptor.Props;
     linksType: NodeDescriptor.Links;
     strictProps: NodeDescriptor.StrictProps;
-    requiredProps: 'descriptorId';
+    requiredProps: 'entityId';
     apiName: 'NodeDescriptor';
-    description: 'The public descriptor document served at /descriptor without authentication, advertising node capabilities and endpoint.';
+    description: 'A published descriptor containing metadata and capabilities for a storage node.';
     displayName: 'Node Descriptor';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,30 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      advertisingNode: $ObjectMetadata.Link<StorageNode, false>;
+      descriptorsForNode: $ObjectMetadata.Link<StorageNode, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'descriptorId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdvertisedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      advertisedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityBytes'
+       */
+      capacityBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +200,9 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DescriptorId'
+       *   display name: 'DescriptorVersion'
        */
-      descriptorId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      descriptorVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +212,9 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointUrl'
+       *   display name: 'EntityId'
        */
-      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReachable'
+       *   display name: 'IsCurrent'
        */
-      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeId'
+       *   display name: 'OntologyVerificationState'
        */
-      nodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProtocolVersion'
        */
       protocolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface NodeDescriptor extends $ObjectTypeDefinition {
     };
     rid: 'ri.NodeDescriptor';
     status: 'ACTIVE';
-    titleProperty: 'descriptorId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const NodeDescriptor = {
   type: 'object',
   apiName: 'NodeDescriptor',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'descriptorId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.NodeDescriptor',

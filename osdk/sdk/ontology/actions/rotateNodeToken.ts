@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rotateNodeToken {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,16 +29,22 @@ export namespace rotateNodeToken {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    failureDomain: {
-      displayName: 'FailureDomain';
+    failureDomainId: {
+      displayName: 'FailureDomainId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     governanceStatus: {
@@ -41,44 +53,38 @@ export namespace rotateNodeToken {
       nullable: false;
       type: 'string';
     };
-    hostname: {
-      displayName: 'Hostname';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isWorkerBacked: {
-      displayName: 'IsWorkerBacked';
+    isOnline: {
+      displayName: 'IsOnline';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    lastHeartbeat: {
-      displayName: 'LastHeartbeat';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    nodeId: {
-      displayName: 'NodeId';
+    nodeTokenHash: {
+      displayName: 'NodeTokenHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    nodeTokenHash: {
-      displayName: 'NodeTokenHash';
+    nodeUrl: {
+      displayName: 'NodeUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    placementId: {
-      displayName: 'PlacementId';
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
-    runId: {
-      displayName: 'RunId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -98,32 +104,34 @@ export namespace rotateNodeToken {
   };
 
   /**
-   * Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.
+   * Invalidates the current bearer token and issues a new one for a storage node.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly failureDomain: ActionParam.PrimitiveType<'string'>;
+    readonly failureDomainId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hostname: ActionParam.PrimitiveType<'string'>;
+    readonly isOnline: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isWorkerBacked: ActionParam.PrimitiveType<'boolean'>;
+    readonly nodeTokenHash: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly nodeUrl: ActionParam.PrimitiveType<'string'>;
 
-    readonly nodeId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly nodeTokenHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly placementId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace rotateNodeToken {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.
+     * Invalidates the current bearer token and issues a new one for a storage node.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rotateNodeToken.Params,
@@ -148,31 +156,32 @@ export namespace rotateNodeToken {
 }
 
 /**
- * Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.
+ * Invalidates the current bearer token and issues a new one for a storage node.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} failureDomain
+ * @param {ActionParam.PrimitiveType<"string">} [failureDomainId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hostname
- * @param {ActionParam.PrimitiveType<"boolean">} isWorkerBacked
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
- * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} [nodeTokenHash]
- * @param {ActionParam.PrimitiveType<"string">} [placementId]
- * @param {ActionParam.PrimitiveType<"string">} [runId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isOnline
+ * @param {ActionParam.PrimitiveType<"string">} nodeTokenHash
+ * @param {ActionParam.PrimitiveType<"string">} nodeUrl
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rotateNodeToken extends ActionDefinition<rotateNodeToken.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rotateNodeToken';
-    description: 'Rotate the bearer token secret for a storage node, invalidating the previous token and returning 503 until the new one is set.';
+    description: 'Invalidates the current bearer token and issues a new one for a storage node.';
     displayName: 'Rotate Node Token';
     modifiedEntities: {
       StorageNode: {

@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kura-r2-node-v1",
   "ontologyApiName": "cloudItonamiAppItonamiKuraR2Node",
-  "ontologySha256": "e4306f0597301074e0c47f594a09642c33d019acd055ddb38501596971d54bde",
-  "ontologyMetadataSha256": "5a978a79a09e38e40c3f879d70ff977d349635f22f559fb616864a06f93bf282",
-  "sdkTreeSha256": "b4eeec036bde7218e6f26305b62a03511bff766aabde4944a936f6d6805e3a70",
-  "fileCount": 18,
+  "ontologySha256": "c46c678f0e3464edc2655d6a5b704d69b021f0f911e936fabba5f288ff543028",
+  "ontologyMetadataSha256": "8d5e66fd40f753092610a6feed31c5649d86b5d25840a528a07efb41a3b254c3",
+  "sdkTreeSha256": "1e44b545e8d8820b3f991cfcbfddb7128768f45f6c34dfd1d007db48a3c05da4",
+  "fileCount": 20,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,7 +12,7 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "f792159ea9d33632fb9da89e36b39117f2b0c3e549f586b3a7fdbb5309c6f441"
+      "sha256": "3550d66639104760d880603f9cc6352960131384319ce61ef738c2a83299ef90"
     },
     {
       "path": "sdk/ontology/actions.ts",
@@ -20,23 +20,23 @@
     },
     {
       "path": "sdk/ontology/actions/assignShardPlacement.ts",
-      "sha256": "ecefdf092282609f73d6ce14d08fc2c362f90dc4a8d61245fb15c2bf2ce2bce5"
+      "sha256": "721eeb6b7b90f73853e16cb92d6750c600acdf27f2b6602af0c4673b0cbf1d3d"
     },
     {
       "path": "sdk/ontology/actions/initiateDurabilityRun.ts",
-      "sha256": "32577acc676e1cd55ea2cdcdb85bb4dec3ddea4b29a81f3c2f74fffec0ea3ddf"
+      "sha256": "64b2e2eee9ddd3227802625c14c536d565760c931adda4a324ce0cb87b2165a9"
     },
     {
       "path": "sdk/ontology/actions/publishNodeDescriptor.ts",
-      "sha256": "1cc164d52adc2638471cae0db17424826b100b3a5d9f250d77bd3bc9c777de13"
+      "sha256": "34774d0c04516f7bd7917cc0ade36187b84f49717105ad0c3c6dc577ccc1bfac"
     },
     {
       "path": "sdk/ontology/actions/registerStorageNode.ts",
-      "sha256": "f7c92246ae59dabe810af27dc7247e600397db76b0d859399c51d804abe0975d"
+      "sha256": "c2cf4f6fee4c686c9475b193b65c9e6de63ac4d4be26c9e385a89b1d82114cc3"
     },
     {
       "path": "sdk/ontology/actions/rotateNodeToken.ts",
-      "sha256": "af4396642ededb9c8486b6bca54f37993dbe8d07191f84d0bff46772e15cd047"
+      "sha256": "b39cf9a3ba2229fb189f81b4cbbd3fed050829951345b1e491bfece3fc65df58"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,31 +48,39 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "ea8d692d2611d6633d57ae55b2ee13944e784e89fbb32682d3321de798a2b84f"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "7e48fb9cb2a4c6be818cabeb3ca0ed0fc373190218ead43cf1611fd9930e7a96"
+      "sha256": "7f52ddbe47d60a769e24958e343ef209ac2d4ee9938ee9cd3f08153fe78d0724"
     },
     {
       "path": "sdk/ontology/objects/DurabilityRun.ts",
-      "sha256": "8fdd0cf93a4d4cf08f6cfd6f51439c3b7cc3cd5291d619d961caa7b77907d36b"
+      "sha256": "334a4d0664fda03bf861370bc54f41bc97525119f9335ba206d6ded0ee49110a"
     },
     {
       "path": "sdk/ontology/objects/FailureDomain.ts",
-      "sha256": "218ab98a2a44794261fec227ebda1088715ee546fdf89d136e319a5b9948d89a"
+      "sha256": "85dd559ac40a5cc51b54704ebd3ca02b5fe2a0f997fef9ec07994a7ad688e92e"
     },
     {
       "path": "sdk/ontology/objects/NodeDescriptor.ts",
-      "sha256": "46354b3e64fcf63016c919e2b921a8afa0a5d686b6ed786aab43a3e5cf14e26c"
+      "sha256": "b4be1e06f17abb7ac1ee479d395ef500712c51ecda9fcc1dce1c33587d68027a"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "51af3c9676cfa59656eaecd128f5ee200fb10c8da33bcab95d03860f54ecd233"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "ea576821695e8978786bbf112efa2d36d8022bc7cd8800d5e23fba412b9e84e8"
     },
     {
       "path": "sdk/ontology/objects/ShardPlacement.ts",
-      "sha256": "5b41e15fb1ebfd0a4b87330cc2f86bc17efa6e209a2a869e2cf0d4ecf62aa4b5"
+      "sha256": "bbb2efda32ee97abcf78b48afa9cce44136056d1ba54ec72903fcd9c2bb4f176"
     },
     {
       "path": "sdk/ontology/objects/StorageNode.ts",
-      "sha256": "093a7d8c9bcf6427edbdbff4bb0f7fb8e5b5227774d1ebca2ec07e3b759993d6"
+      "sha256": "d0b79e2e941470a4488be31a0a190d68f7d1cad71c99cb165b8d255dd29743ca"
     },
     {
       "path": "sdk/ontology/queries.ts",

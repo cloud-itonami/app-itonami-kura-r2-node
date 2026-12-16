@@ -4,7 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FailureDomain } from './FailureDomain.js';
 import type { ShardPlacement } from './ShardPlacement.js';
 import type { NodeDescriptor } from './NodeDescriptor.js';
-import type { DurabilityRun } from './DurabilityRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,29 +21,37 @@ import type {
 
 export namespace StorageNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'failureDomain'
+    | 'failureDomainId'
     | 'governanceStatus'
-    | 'hostname'
-    | 'isWorkerBacked'
-    | 'lastHeartbeat'
-    | 'nodeId'
+    | 'isOnline'
     | 'nodeTokenHash'
-    | 'placementId'
-    | 'runId'
+    | 'nodeUrl'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly descriptors: NodeDescriptor.ObjectSet;
-    readonly nodeHoldingShard: $SingleLinkAccessor<ShardPlacement>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly describedNode: $SingleLinkAccessor<NodeDescriptor>;
     readonly nodesInDomain: FailureDomain.ObjectSet;
-    readonly runsCoveringNode: $SingleLinkAccessor<DurabilityRun>;
+    readonly placedOnNode: $SingleLinkAccessor<ShardPlacement>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,15 +67,21 @@ export namespace StorageNode {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FailureDomain'
+     *   display name: 'FailureDomainId'
      */
-    readonly failureDomain: $PropType['string'] | undefined;
+    readonly failureDomainId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +91,9 @@ export namespace StorageNode {
     /**
      *   property status: active
      *
-     *   display name: 'Hostname'
+     *   display name: 'IsOnline'
      */
-    readonly hostname: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsWorkerBacked'
-     */
-    readonly isWorkerBacked: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastHeartbeat'
-     */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'NodeId'
-     */
-    readonly nodeId: $PropType['string'];
+    readonly isOnline: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -106,15 +103,27 @@ export namespace StorageNode {
     /**
      *   property status: active
      *
-     *   display name: 'PlacementId'
+     *   display name: 'NodeUrl'
      */
-    readonly placementId: $PropType['string'] | undefined;
+    readonly nodeUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,16 +157,16 @@ export interface StorageNode extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'StorageNode';
-  primaryKeyApiName: 'nodeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: StorageNode.ObjectSet;
     props: StorageNode.Props;
     linksType: StorageNode.Links;
     strictProps: StorageNode.StrictProps;
-    requiredProps: 'nodeId';
+    requiredProps: 'entityId';
     apiName: 'StorageNode';
-    description: 'A kura storage node instance — either a physical machine (e.g. Mac mini in Fukuoka) or a Cloudflare Worker backed by an R2 bucket.';
+    description: 'A registered kura storage node reachable over the kura HTTP protocol, backed by an R2 bucket or physical hardware.';
     displayName: 'Storage Node';
     icon: {
       type: 'blueprint';
@@ -166,21 +175,28 @@ export interface StorageNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      descriptors: $ObjectMetadata.Link<NodeDescriptor, true>;
-      nodeHoldingShard: $ObjectMetadata.Link<ShardPlacement, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      describedNode: $ObjectMetadata.Link<NodeDescriptor, false>;
       nodesInDomain: $ObjectMetadata.Link<FailureDomain, true>;
-      runsCoveringNode: $ObjectMetadata.Link<DurabilityRun, false>;
+      placedOnNode: $ObjectMetadata.Link<ShardPlacement, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'nodeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +212,21 @@ export interface StorageNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FailureDomain'
+       *   display name: 'FailureDomainId'
        */
-      failureDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      failureDomainId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,27 +236,9 @@ export interface StorageNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Hostname'
+       *   display name: 'IsOnline'
        */
-      hostname: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsWorkerBacked'
-       */
-      isWorkerBacked: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastHeartbeat'
-       */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'NodeId'
-       */
-      nodeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,15 +248,27 @@ export interface StorageNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlacementId'
+       *   display name: 'NodeUrl'
        */
-      placementId: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -268,7 +284,7 @@ export interface StorageNode extends $ObjectTypeDefinition {
     };
     rid: 'ri.StorageNode';
     status: 'ACTIVE';
-    titleProperty: 'nodeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -278,7 +294,7 @@ export const StorageNode = {
   type: 'object',
   apiName: 'StorageNode',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'nodeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.StorageNode',
